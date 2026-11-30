@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Habitudes">
+<meta name="theme-color" content="#f2f2f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d10" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<title>Mes habitudes</title>
+<style>
+:root{
+  --ground:#f2f2f4; --surface:#ffffff; --surface-2:#f6f6f8; --edge:rgba(30,38,60,.08);
+  --ink:#151a26; --ink-2:#4b5366; --ink-3:#6b7184;
+  --accent:#2563eb; --on-accent:#fff;
+  --good:#13804f; --good-soft:#dff3e8; --bad:#c9333c; --bad-soft:#fbe4e5;
+  --mood:#2563eb; --empty:#e7e8ec; --grid:rgba(30,38,60,.08);
+  --bar-glass:rgba(248,248,250,.78); --shadow:rgba(40,48,70,.10);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;
+  --r:20px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0d0d10; --surface:#18191e; --surface-2:#202228; --edge:rgba(255,255,255,.07);
+  --ink:#eef0f5; --ink-2:#b0b6c5; --ink-3:#8b92a4;
+  --accent:#6aa8ff; --on-accent:#0c0e13;
+  --good:#4fd39a; --good-soft:#163527; --bad:#ff7a80; --bad-soft:#3a1d20;
+  --mood:#6aa8ff; --empty:#2a2c33; --grid:rgba(255,255,255,.08);
+  --bar-glass:rgba(22,23,28,.8); --shadow:rgba(0,0,0,.4);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --ground:#0d0d10; --surface:#18191e; --surface-2:#202228; --edge:rgba(255,255,255,.07);
+  --ink:#eef0f5; --ink-2:#b0b6c5; --ink-3:#8b92a4;
+  --accent:#6aa8ff; --on-accent:#0c0e13;
+  --good:#4fd39a; --good-soft:#163527; --bad:#ff7a80; --bad-soft:#3a1d20;
+  --mood:#6aa8ff; --empty:#2a2c33; --grid:rgba(255,255,255,.08);
+  --bar-glass:rgba(22,23,28,.8); --shadow:rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--font);font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 104px) max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:700}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600;margin:0 0 10px 4px}
+.sub{color:var(--ink-3);font-size:14px;margin-top:4px}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--edge),0 1px 3px var(--shadow);padding:16px}
+.card.flush{padding:4px 0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:56px}
+.row+.row{border-top:1px solid var(--edge)}
+.emo{font-size:24px;width:32px;text-align:center;flex:none}
+.grow{flex:1;min-width:0}
+.name{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:13px;color:var(--ink-3);margin-top:2px}
+.muted{color:var(--ink-3)}
+
+/* header with day nav */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.nav{display:flex;gap:6px;align-items:center}
+.ib{width:38px;height:38px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge);display:grid;place-items:center;font-size:18px;color:var(--ink-2)}
+.ib:disabled{opacity:.35}
+.pill{height:38px;padding:0 14px;border-radius:19px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge);font-size:14px;font-weight:600;color:var(--accent)}
+
+/* score */
+.score{display:flex;align-items:center;gap:16px}
+.ring{width:76px;height:76px;flex:none}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:var(--empty)}
+.ring .fg{stroke:var(--good);stroke-linecap:round;transition:stroke-dashoffset .4s}
+.ring text{font-size:20px;font-weight:700;fill:var(--ink)}
+.big{font-size:20px;font-weight:700}
+
+/* check */
+.check{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink-3);flex:none;display:grid;place-items:center;transition:.15s}
+.check svg{width:18px;height:18px;opacity:0;stroke:var(--on-accent);stroke-width:3;fill:none}
+.on .check{background:var(--good);box-shadow:none}
+.on .check svg{opacity:1}
+.on .name{color:var(--ink-2)}
+.tap{width:100%;text-align:left}
+.streak{font-size:13px;color:var(--ink-3);white-space:nowrap}
+.counter{display:flex;align-items:center;gap:4px}
+.counter button{width:34px;height:34px;border-radius:50%;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);font-size:20px;line-height:1;color:var(--ink-2)}
+.counter .val{min-width:58px;text-align:center;font-weight:600;font-size:14px}
+.val.ok{color:var(--good)} .val.ko{color:var(--bad)}
+
+/* mood */
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.moods button{border-radius:14px;padding:8px 0;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);display:grid;gap:2px;justify-items:center;font-size:24px}
+.moods button span{font-size:11px;color:var(--ink-3)}
+.moods button.sel{box-shadow:inset 0 0 0 2px var(--mood);background:color-mix(in srgb,var(--mood) 12%,var(--surface))}
+
+/* notes */
+.notes{display:grid;gap:12px}
+.note-h{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.g{background:var(--good)} .dot.b{background:var(--bad)}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.items li{display:flex;gap:8px;align-items:flex-start;background:var(--surface-2);border-radius:12px;padding:9px 6px 9px 12px;font-size:15px;line-height:1.35}
+.items li span{flex:1;white-space:pre-wrap;word-break:break-word}
+.items li button{color:var(--ink-3);font-size:18px;line-height:1;padding:0 6px}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;border:0;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);padding:10px 12px;font-size:16px}
+.add input:focus{outline:2px solid var(--accent);outline-offset:0}
+.add button{border-radius:12px;padding:0 14px;background:var(--accent);color:var(--on-accent);font-weight:600}
+
+/* segmented */
+.seg{display:flex;background:var(--empty);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;padding:8px 0;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.seg button.sel{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px var(--shadow)}
+.period{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.period b{font-size:16px;text-align:center;flex:1}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{padding:14px 16px}
+.kpi .k{font-size:13px;color:var(--ink-3)}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.kpi .d{font-size:12px;margin-top:2px;color:var(--ink-3)}
+.d.up{color:var(--good)} .d.down{color:var(--bad)}
+
+/* charts */
+.ch-t{font-weight:600;margin-bottom:2px}
+.ch-s{font-size:13px;color:var(--ink-3);margin-bottom:10px}
+.chart{position:relative;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid{stroke:var(--grid);stroke-width:1}
+.chart .base{stroke:var(--ink-3);stroke-width:1;opacity:.5}
+.chart .ax{font-size:10.5px;fill:var(--ink-3)}
+.chart .lab{font-size:15px}
+.chart .good{fill:var(--good)} .chart .bad{fill:var(--bad)}
+.chart .stub{fill:var(--empty)}
+.chart .hl{fill:var(--ink);opacity:.06}
+.chart .line{fill:none;stroke:var(--mood);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .pt{fill:var(--mood);stroke:var(--surface);stroke-width:2}
+.chart .c-on{fill:var(--good)} .chart .c-off{fill:var(--empty)} .chart .c-bad{fill:var(--bad)} .chart .c-na{fill:none;stroke:var(--empty);stroke-dasharray:2 2}
+.chart .c-txt{font-size:9px;font-weight:700;fill:var(--surface)}
+.tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:var(--ink);color:var(--ground);font-size:12.5px;line-height:1.35;padding:7px 10px;border-radius:10px;pointer-events:none;white-space:nowrap;z-index:5;box-shadow:0 6px 20px var(--shadow)}
+.tip b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.hb{display:grid;gap:12px}
+.hb-row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center}
+.hb-track{grid-column:2/4;height:8px;border-radius:4px;background:var(--empty);overflow:hidden;margin-top:6px}
+.hb-fill{height:100%;border-radius:4px}
+.hb-name{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.tbl-t{font-size:13px;color:var(--accent);margin-top:10px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-3);font-weight:600}
+
+/* journal */
+.jday{display:grid;gap:8px}
+.jday-h{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.jday-h button{font-size:13px;color:var(--accent);font-weight:600}
+.jitem{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}
+.jitem .dot{margin-top:6px}
+.empty{text-align:center;color:var(--ink-3);padding:28px 12px;font-size:15px;line-height:1.5}
+
+/* buttons */
+.btn{display:block;width:100%;padding:13px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);font-weight:600;text-align:center}
+.btn.pri{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.btn.dan{color:var(--bad)}
+.btns{display:grid;gap:8px}
+.chev{color:var(--ink-3);font-size:20px}
+.tag{font-size:12px;padding:3px 8px;border-radius:8px;font-weight:600}
+.tag.g{background:var(--good-soft);color:var(--good)} .tag.b{background:var(--bad-soft);color:var(--bad)}
+
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 8px);background:var(--bar-glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:1px solid var(--edge)}
+.tabs-in{display:flex;width:100%;max-width:520px}
+.tabs button{flex:1;display:grid;justify-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink-3);padding:4px 0}
+.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.sel{color:var(--accent)}
+
+/* sheet */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.sheet{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;background:var(--surface);color:var(--ink);border-radius:24px 24px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 20px);display:grid;gap:14px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--empty);margin:0 auto}
+.sheet h3{margin:0;font-size:18px;text-align:center}
+.field{display:grid;gap:6px}
+.field label{font-size:13px;color:var(--ink-3);font-weight:600}
+.field input{border:0;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);padding:12px;font-size:16px}
+.emopick{display:flex;flex-wrap:wrap;gap:6px}
+.emopick button{width:40px;height:40px;border-radius:10px;background:var(--surface-2);font-size:22px}
+.emopick button.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:10px 16px;border-radius:14px;font-size:14px;z-index:40;box-shadow:0 8px 24px var(--shadow)}
+</style>
+</head>
+<body>
+<main class="wrap" id="view"></main>
+
+<nav class="tabs" aria-label="Navigation">
+  <div class="tabs-in">
+    <button data-tab="today" class="sel"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Aujourd'hui</button>
+    <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Graphiques</button>
+    <button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg>Journal</button>
+    <button data-tab="habits"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Habitudes</button>
+  </div>
+</nav>
+
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+/* ---------- storage ---------- */
+const STORE='habitudes.v1';
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const todayKey=()=>key(new Date());
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function seed(){const t=todayKey();return{v:1,habits:[
+  {id:uid(),name:"Boire 1,5 L d'eau",emoji:'💧',type:'good',created:t},
+  {id:uid(),name:'Sport 30 min',emoji:'🏃',type:'good',created:t},
+  {id:uid(),name:'Lire 20 pages',emoji:'📖',type:'good',created:t},
+  {id:uid(),name:'Coucher avant 23 h',emoji:'🌙',type:'good',created:t},
+  {id:uid(),name:'Grignotage',emoji:'🍫',type:'bad',created:t},
+  {id:uid(),name:'Réseaux sociaux > 1 h',emoji:'📱',type:'bad',created:t}],days:{}}}
+function load(){try{const r=JSON.parse(localStorage.getItem(STORE));if(r&&Array.isArray(r.habits)&&r.days)return r}catch(e){}return seed()}
+let S=load();
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){toast("Impossible d'enregistrer")}}
+save();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+function day(k,create){let d=S.days[k];if(!d){d={done:{},bad:{},wins:[],improve:[]};if(create)S.days[k]=d}
+  d.done=d.done||{};d.bad=d.bad||{};d.wins=d.wins||[];d.improve=d.improve||[];return d}
+const goods=()=>S.habits.filter(h=>h.type==='good');
+const bads=()=>S.habits.filter(h=>h.type==='bad');
+const eligible=(h,k)=>k>=h.created&&k<=todayKey();
+
+/* ---------- dates FR ---------- */
+const DOW=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const DOW1=['D','L','M','M','J','V','S'];
+const MON=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const fmtLong=k=>{const d=parse(k);return `${['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`};
+const MONS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fmtShort=k=>{const d=parse(k);return `${DOW[d.getDay()]} ${d.getDate()} ${MONS[d.getMonth()]}`};
+const monday=d=>addDays(d,-((d.getDay()+6)%7));
+
+/* ---------- metrics ---------- */
+function streakGood(h){let d=new Date(),k=key(d);if(!day(k).done[h.id])d=addDays(d,-1);let n=0;
+  for(;;){k=key(d);if(k<h.created||!day(k).done[h.id])break;n++;d=addDays(d,-1)}return n}
+function streakBad(h){let d=new Date(),n=0;for(;;){const k=key(d);if(k<h.created||(day(k).bad[h.id]||0)>0)break;n++;d=addDays(d,-1)}return n}
+function dayStats(k){
+  if(k>todayKey())return null;
+  const d=day(k),g=goods().filter(h=>k>=h.created),b=bads().filter(h=>k>=h.created);
+  const done=g.filter(h=>d.done[h.id]).length;
+  const slips=b.reduce((s,h)=>s+(d.bad[h.id]||0),0);
+  return{k,g:g.length,done,pct:g.length?done/g.length:null,b:b.length,slips,clean:b.length?slips===0:null,mood:d.mood||null}}
+function range(mode,anchor){
+  let start,end;
+  if(mode==='week'){start=monday(anchor);end=addDays(start,6)}
+  else{start=new Date(anchor.getFullYear(),anchor.getMonth(),1);end=new Date(anchor.getFullYear(),anchor.getMonth()+1,0)}
+  const keys=[];for(let d=start;d<=end;d=addDays(d,1))keys.push(key(d));return keys}
+function summary(keys){
+  const ds=keys.map(dayStats).filter(Boolean);
+  const pcts=ds.filter(x=>x.pct!=null).map(x=>x.pct);
+  const cleanDays=ds.filter(x=>x.clean!=null);
+  const moods=ds.filter(x=>x.mood).map(x=>x.mood);
+  return{avg:pcts.length?pcts.reduce((a,b)=>a+b,0)/pcts.length:null,
+    clean:cleanDays.filter(x=>x.clean).length,cleanOf:cleanDays.length,
+    slips:ds.reduce((s,x)=>s+x.slips,0),
+    mood:moods.length?moods.reduce((a,b)=>a+b,0)/moods.length:null,days:ds.length}}
+
+/* ---------- state ---------- */
+let tab='today',cur=todayKey(),mode='week',anchor=new Date(),jfilter='all';
+
+/* ---------- views ---------- */
+const V=document.getElementById('view');
+function render(){({today:vToday,stats:vStats,journal:vJournal,habits:vHabits})[tab]();
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.tab===tab))}
+
+const MOODS=[['😣','Dur'],['😕','Bof'],['😐','Moyen'],['🙂','Bien'],['😄','Top']];
+const CHECK='<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>';
+
+function vToday(){
+  const d=day(cur),isToday=cur===todayKey(),st=dayStats(cur);
+  const g=goods(),b=bads();
+  const pct=st&&st.pct!=null?st.pct:0,C=2*Math.PI*32;
+  let h=`<div class="top"><div><h1>${isToday?"Aujourd'hui":esc(fmtLong(cur))}</h1><div class="sub">${isToday?esc(fmtLong(cur)):(cur>todayKey()?'À venir':'Jour passé — modifiable')}</div></div>
+  <div class="nav">${isToday?'':`<button class="pill" data-act="goToday">Auj.</button>`}
+  <button class="ib" data-act="prev" aria-label="Jour précédent">‹</button><button class="ib" data-act="next" aria-label="Jour suivant" ${isToday?'disabled':''}>›</button></div></div>`;
+  h+=`<section class="card score"><svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" cx="38" cy="38" r="32" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 38 38)"/><text x="38" y="45" text-anchor="middle">${Math.round(pct*100)}%</text></svg>
+   <div><div class="big">${st?st.done:0} / ${g.length} habitudes tenues</div><div class="sub">${st&&st.b?(st.slips?`${st.slips} écart${st.slips>1?'s':''} aujourd'hui`:'Aucun écart 👏'):''}</div></div></section>`;
+  h+=`<section><h2>À tenir</h2><div class="card flush">${g.length?g.map(x=>{const on=!!d.done[x.id],s=streakGood(x);
+    return `<button class="row tap ${on?'on':''}" data-act="toggle" data-id="${x.id}" aria-pressed="${on}"><span class="emo">${esc(x.emoji)}</span><span class="grow"><div class="name">${esc(x.name)}</div>${s?`<div class="meta">🔥 ${s} jour${s>1?'s':''} d'affilée</div>`:''}</span><span class="check">${CHECK}</span></button>`}).join(''):`<div class="empty">Aucune bonne habitude.<br>Ajoute-en dans l'onglet Habitudes.</div>`}</div></section>`;
+  h+=`<section><h2>À éviter</h2><div class="card flush">${b.length?b.map(x=>{const n=d.bad[x.id]||0,s=streakBad(x);
+    return `<div class="row"><span class="emo">${esc(x.emoji)}</span><span class="grow"><div class="name">${esc(x.name)}</div><div class="meta">${s?`${s} jour${s>1?'s':''} sans écart`:'Écart récent'}</div></span>
+    <span class="counter"><button data-act="badm" data-id="${x.id}" aria-label="Retirer un écart">−</button><span class="val ${n?'ko':'ok'}">${n?`${n} écart${n>1?'s':''}`:'Évité ✓'}</span><button data-act="badp" data-id="${x.id}" aria-label="Ajouter un écart">+</button></span></div>`}).join(''):`<div class="empty">Aucune mauvaise habitude suivie.</div>`}</div></section>`;
+  h+=`<section><h2>Humeur</h2><div class="moods">${MOODS.map((m,i)=>`<button class="${d.mood===i+1?'sel':''}" data-act="mood" data-v="${i+1}" aria-pressed="${d.mood===i+1}">${m[0]}<span>${m[1]}</span></button>`).join('')}</div></section>`;
+  h+=`<section><h2>Bilan du jour</h2><div class="card notes">${noteBlock('wins','g','Ce qui est bien',"Ex. : j'ai marché 1 h",d.wins)}<div style="height:1px;background:var(--edge)"></div>${noteBlock('improve','b','À améliorer','Ex. : moins de café après 16 h',d.improve)}</div></section>`;
+  V.innerHTML=h;
+}
+function noteBlock(f,c,title,ph,list){
+  return `<div class="note-h"><span class="dot ${c}"></span>${title}</div>
+  ${list.length?`<ul class="items">${list.map((t,i)=>`<li><span>${esc(t)}</span><button data-act="delnote" data-f="${f}" data-i="${i}" aria-label="Supprimer">×</button></li>`).join('')}</ul>`:''}
+  <form class="add" data-f="${f}"><input name="t" placeholder="${esc(ph)}" autocomplete="off" enterkeyhint="done"><button type="submit">Ajouter</button></form>`}
+
+/* ---------- charts ---------- */
+const charts={};
+function chartW(){return Math.max(260,Math.min(V.clientWidth||360,640)-32)}
+const roundTop=(x,y,w,h,r)=>`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;
+function niceMax(m){if(m<=4)return 4;const p=Math.pow(10,Math.floor(Math.log10(m))),n=m/p;return(n<=2?2:n<=5?5:10)*p}
+function xLabels(keys){return keys.map((k,i)=>{const d=parse(k);if(keys.length<=7)return DOW1[d.getDay()];const n=d.getDate();return(n===1||n%5===0)&&n!==30?n:''})}
+
+function barChart(id,keys,vals,tips,o){
+  const W=chartW(),H=o.h||150,L=30,R=4,T=10,B=22,n=keys.length,iw=W-L-R,ih=H-T-B,step=iw/n;
+  const max=o.max||niceMax(Math.max(0,...vals.map(v=>v||0)));
+  const ticks=[0,max/2,max],labs=xLabels(keys);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">`;
+  ticks.forEach(t=>{const y=T+ih-(t/max)*ih;s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+3.5}" text-anchor="end">${o.tick?o.tick(t):t}</text>`});
+  s+=`<rect class="hl" id="hl-${id}" x="0" y="${T}" width="${step}" height="${ih}" rx="6" visibility="hidden"/>`;
+  const bw=Math.max(3,Math.min(26,step*.62));
+  vals.forEach((v,i)=>{const cx=L+step*i+step/2;
+    if(v>0){const h=Math.max(2,(v/max)*ih);s+=`<path class="${o.cls}" d="${roundTop(cx-bw/2,T+ih-h,bw,h,Math.min(4,bw/2))}"/>`}
+    else if(v===0)s+=`<rect class="stub" x="${cx-bw/2}" y="${T+ih-3}" width="${bw}" height="3" rx="1.5"/>`;
+    if(labs[i]!=='')s+=`<text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${labs[i]}</text>`});
+  s+=`<line class="base" x1="${L}" x2="${W-R}" y1="${T+ih}" y2="${T+ih}"/></svg>`;
+  charts[id]={W,at(x){const i=Math.floor((x-L)/step);if(i<0||i>=n)return null;return{cx:L+step*(i+.5),hl:{x:L+step*i},html:tips[i]}}};
+  return `<div class="chart" data-chart="${id}">${s}<div class="tip" hidden></div></div>`}
+
+function lineChart(id,keys,vals,tips,o){
+  const W=chartW(),H=o.h||140,L=30,R=8,T=12,B=22,n=keys.length,iw=W-L-R,ih=H-T-B,step=iw/n,labs=xLabels(keys);
+  const y=v=>T+ih-((v-1)/4)*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">`;
+  [1,3,5].forEach(t=>{s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}"/><text class="ax lab" x="${L-6}" y="${y(t)+5}" text-anchor="end">${MOODS[t-1][0]}</text>`});
+  s+=`<rect class="hl" id="hl-${id}" x="0" y="${T}" width="${step}" height="${ih}" rx="6" visibility="hidden"/>`;
+  let p='',pts='';
+  vals.forEach((v,i)=>{const cx=L+step*i+step/2;if(v){p+=(p&&vals[i-1]?'L':'M')+cx+','+y(v);pts+=`<circle class="pt" cx="${cx}" cy="${y(v)}" r="${n>7?3.5:5}"/>`}
+    if(labs[i]!=='')s+=`<text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${labs[i]}</text>`});
+  s+=`<path class="line" d="${p}"/>${pts}</svg>`;
+  charts[id]={W,at(x){const i=Math.floor((x-L)/step);if(i<0||i>=n)return null;return{cx:L+step*(i+.5),hl:{x:L+step*i},html:tips[i]}}};
+  return `<div class="chart" data-chart="${id}">${s}<div class="tip" hidden></div></div>`}
+
+function gridChart(id,keys,habits,type){
+  const W=chartW(),n=keys.length,L=34,R=2,T=2,rh=26,labs=xLabels(keys),H=T+habits.length*rh+18,iw=W-L-R,step=iw/n,gap=n>7?2:6;
+  const cw=step-gap,ch=rh-6,cr=Math.min(5,cw/3);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grille par habitude">`;
+  habits.forEach((h,r)=>{const yy=T+r*rh;s+=`<text class="lab" x="${L/2-2}" y="${yy+ch/2+6}" text-anchor="middle">${esc(h.emoji)}</text>`;
+    keys.forEach((k,i)=>{const x=L+i*step+gap/2;let c;
+      if(!eligible(h,k))c='c-na';
+      else if(type==='good')c=day(k).done[h.id]?'c-on':'c-off';
+      else c=(day(k).bad[h.id]||0)>0?'c-bad':'c-off';
+      s+=`<rect class="${c}" x="${x}" y="${yy}" width="${cw}" height="${ch}" rx="${cr}"/>`;
+      const cnt=type==='bad'&&eligible(h,k)?(day(k).bad[h.id]||0):0;
+      if(cnt>1&&cw>=12)s+=`<text class="c-txt" x="${x+cw/2}" y="${yy+ch/2+3}" text-anchor="middle">${cnt}</text>`})});
+  keys.forEach((k,i)=>{if(labs[i]!=='')s+=`<text class="ax" x="${L+i*step+step/2}" y="${H-4}" text-anchor="middle">${labs[i]}</text>`});
+  s+='</svg>';
+  charts[id]={W,grid:true,at(x,yv){const i=Math.floor((x-L)/step),r=Math.floor((yv-T)/rh);if(i<0||i>=n||r<0||r>=habits.length)return null;
+    const h=habits[r],k=keys[i];let st;
+    if(!eligible(h,k))st=k>todayKey()?'À venir':'Pas encore suivie';
+    else if(type==='good')st=day(k).done[h.id]?'✓ Tenue':'Non tenue';
+    else{const c=day(k).bad[h.id]||0;st=c?`${c} écart${c>1?'s':''}`:'✓ Évitée'}
+    return{cx:L+step*(i+.5),cy:T+r*rh,html:`<b>${esc(h.name)}</b><br>${esc(fmtShort(k))} · ${st}`}}};
+  return `<div class="chart" data-chart="${id}">${s}<div class="tip" hidden></div></div>`}
+
+function tipHandle(e){
+  const el=e.target.closest('.chart');
+  document.querySelectorAll('.chart .tip').forEach(t=>{if(!el||t.parentNode!==el)t.hidden=true});
+  document.querySelectorAll('.chart .hl').forEach(r=>{if(!el||!el.contains(r))r.setAttribute('visibility','hidden')});
+  if(!el)return;
+  const c=charts[el.dataset.chart],svg=el.querySelector('svg'),tip=el.querySelector('.tip'),hl=el.querySelector('.hl');
+  const rc=svg.getBoundingClientRect(),sc=c.W/rc.width,x=(e.clientX-rc.left)*sc,y=(e.clientY-rc.top)*sc;
+  const r=c.at(x,y);
+  if(!r){tip.hidden=true;hl&&hl.setAttribute('visibility','hidden');return}
+  tip.innerHTML=r.html;tip.hidden=false;
+  if(hl&&r.hl){hl.setAttribute('x',r.hl.x);hl.setAttribute('visibility','visible')}
+  const left=r.cx/sc,w=tip.offsetWidth,maxL=rc.width-w/2,minL=w/2;
+  tip.style.left=Math.max(minL,Math.min(maxL,left))+'px';
+  tip.style.top=(r.cy!=null?r.cy/sc-6:-6)+'px';
+}
+document.addEventListener('pointerdown',tipHandle);
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')tipHandle(e)});
+
+function periodLabel(keys){const a=parse(keys[0]),b=parse(keys[keys.length-1]);
+  if(mode==='month')return `${MON[a.getMonth()][0].toUpperCase()+MON[a.getMonth()].slice(1)} ${a.getFullYear()}`;
+  return a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} ${MON[b.getMonth()]}`:`${a.getDate()} ${MONS[a.getMonth()]} – ${b.getDate()} ${MONS[b.getMonth()]}`}
+function shift(dir){anchor=mode==='week'?addDays(anchor,7*dir):new Date(anchor.getFullYear(),anchor.getMonth()+dir,1)}
+function delta(a,b,unit,fmt,goodUp=true){if(a==null||b==null)return '<div class="d">—</div>';const d=a-b;if(Math.abs(d)<1e-9)return `<div class="d">= vs ${mode==='week'?'sem.':'mois'} préc.</div>`;
+  const up=d>0,cls=(up===goodUp)?'up':'down';return `<div class="d ${cls}">${up?'▲':'▼'} ${fmt(Math.abs(d))}${unit} vs ${mode==='week'?'sem.':'mois'} préc.</div>`}
+
+function vStats(){
+  const keys=range(mode,anchor),prevA=mode==='week'?addDays(anchor,-7):new Date(anchor.getFullYear(),anchor.getMonth()-1,1);
+  const pkeys=range(mode,prevA),sm=summary(keys),ps=summary(pkeys);
+  const isCur=keys.includes(todayKey())||keys[0]>todayKey();
+  const ds=keys.map(dayStats);
+  let h=`<div class="top"><div><h1>Graphiques</h1><div class="sub">Ta progression en un coup d'œil</div></div></div>
+  <div class="seg" role="tablist"><button data-act="mode" data-v="week" class="${mode==='week'?'sel':''}">Semaine</button><button data-act="mode" data-v="month" class="${mode==='month'?'sel':''}">Mois</button></div>
+  <div class="period"><button class="ib" data-act="pprev" aria-label="Période précédente">‹</button><b>${periodLabel(keys)}</b><button class="ib" data-act="pnext" aria-label="Période suivante" ${isCur?'disabled':''}>›</button></div>`;
+  if(!sm.days){V.innerHTML=h+`<div class="card empty">Pas encore de données sur cette période.</div>`;return}
+  const pc=v=>Math.round(v*100);
+  h+=`<div class="kpis">
+   <div class="card kpi"><div class="k">Habitudes tenues</div><div class="v">${sm.avg==null?'—':pc(sm.avg)+'%'}</div>${delta(sm.avg==null?null:pc(sm.avg),ps.avg==null?null:pc(ps.avg),' pts',v=>v)}</div>
+   <div class="card kpi"><div class="k">Jours sans écart</div><div class="v">${sm.cleanOf?`${sm.clean}<span class="muted" style="font-size:18px">/${sm.cleanOf}</span>`:'—'}</div>${delta(sm.cleanOf?sm.clean/sm.cleanOf*100:null,ps.cleanOf?ps.clean/ps.cleanOf*100:null,' pts',v=>Math.round(v))}</div>
+   <div class="card kpi"><div class="k">Écarts au total</div><div class="v">${sm.slips}</div>${delta(sm.slips,ps.days?ps.slips:null,'',v=>v,false)}</div>
+   <div class="card kpi"><div class="k">Humeur moyenne</div><div class="v">${sm.mood==null?'—':MOODS[Math.round(sm.mood)-1][0]+' <span style="font-size:18px">'+sm.mood.toFixed(1).replace('.',',')+'</span>'}</div>${delta(sm.mood,ps.mood,'',v=>v.toFixed(1).replace('.',','))}</div></div>`;
+
+  const pv=ds.map(x=>x&&x.pct!=null?x.pct*100:null);
+  const ptips=ds.map((x,i)=>x?`<b>${esc(fmtShort(keys[i]))}</b><br>${x.g?`${x.done}/${x.g} tenues · ${Math.round((x.pct||0)*100)}%`:'Aucune habitude'}`:`<b>${esc(fmtShort(keys[i]))}</b><br>À venir`);
+  h+=`<section class="card"><div class="ch-t">Habitudes tenues par jour</div><div class="ch-s">% des bonnes habitudes cochées</div>${barChart('pct',keys,pv,ptips,{max:100,cls:'good',tick:t=>t+'%',label:'Pourcentage d\'habitudes tenues par jour'})}${tableToggle('t1',keys,ds,x=>x.pct==null?'—':Math.round(x.pct*100)+' %','Tenues')}</section>`;
+
+  if(bads().length){const sv=ds.map(x=>x?x.slips:null);
+    const stips=ds.map((x,i)=>{if(!x)return `<b>${esc(fmtShort(keys[i]))}</b><br>À venir`;const d=day(keys[i]);const det=bads().filter(b=>d.bad[b.id]).map(b=>`${esc(b.emoji)} ${d.bad[b.id]}`).join(' · ');return `<b>${esc(fmtShort(keys[i]))}</b><br>${x.slips?`${x.slips} écart${x.slips>1?'s':''} · ${det}`:'Aucun écart ✓'}`});
+    h+=`<section class="card"><div class="ch-t">Mauvaises habitudes</div><div class="ch-s">Nombre d'écarts par jour — plus c'est bas, mieux c'est</div>${barChart('slip',keys,sv,stips,{cls:'bad',label:'Écarts par jour'})}${tableToggle('t2',keys,ds,x=>x.slips,'Écarts')}</section>`}
+
+  if(ds.some(x=>x&&x.mood)){const mv=ds.map(x=>x&&x.mood);
+    const mt=ds.map((x,i)=>`<b>${esc(fmtShort(keys[i]))}</b><br>${x&&x.mood?MOODS[x.mood-1].join(' '):'Non renseignée'}`);
+    h+=`<section class="card"><div class="ch-t">Humeur</div><div class="ch-s">Ton ressenti jour après jour</div>${lineChart('mood',keys,mv,mt,{label:'Humeur par jour'})}</section>`}
+
+  const g=goods(),b=bads(),past=keys.filter(k=>k<=todayKey());
+  if(g.length){
+    const rows=g.map(x=>{const el=past.filter(k=>eligible(x,k));const n=el.filter(k=>day(k).done[x.id]).length;return{x,n,of:el.length,p:el.length?n/el.length:null}}).sort((a,b)=>(b.p??-1)-(a.p??-1));
+    h+=`<section class="card"><div class="ch-t">Par bonne habitude</div><div class="ch-s">Taux de réussite sur la période</div><div class="hb">${rows.map(r=>`<div class="hb-row"><span class="emo" style="font-size:20px">${esc(r.x.emoji)}</span><span class="hb-name">${esc(r.x.name)}</span><span class="hb-val">${r.p==null?'—':Math.round(r.p*100)+' %'} <span class="muted" style="font-weight:400;font-size:12px">${r.of?`${r.n}/${r.of} j`:''}</span></span><div class="hb-track"><div class="hb-fill" style="width:${(r.p||0)*100}%;background:var(--good)"></div></div></div>`).join('')}</div>
+    <div style="margin-top:16px">${gridChart('gg',keys,g,'good')}</div>
+    <div class="legend"><span><i class="sw" style="background:var(--good)"></i>Tenue</span><span><i class="sw" style="background:var(--empty)"></i>Non tenue</span><span><i class="sw" style="box-shadow:inset 0 0 0 1px var(--ink-3);opacity:.5"></i>Pas suivie / à venir</span></div></section>`}
+  if(b.length){
+    const rows=b.map(x=>{const el=past.filter(k=>eligible(x,k));const n=el.reduce((s,k)=>s+(day(k).bad[x.id]||0),0);const clean=el.filter(k=>!(day(k).bad[x.id]>0)).length;return{x,n,clean,of:el.length}}).sort((a,b)=>b.n-a.n);
+    const mx=Math.max(1,...rows.map(r=>r.n));
+    h+=`<section class="card"><div class="ch-t">Par mauvaise habitude</div><div class="ch-s">Écarts sur la période · jours sans écart</div><div class="hb">${rows.map(r=>`<div class="hb-row"><span class="emo" style="font-size:20px">${esc(r.x.emoji)}</span><span class="hb-name">${esc(r.x.name)}</span><span class="hb-val">${r.n} écart${r.n>1?'s':''} <span class="muted" style="font-weight:400;font-size:12px">${r.of?`${r.clean}/${r.of} j clean`:''}</span></span><div class="hb-track"><div class="hb-fill" style="width:${r.n/mx*100}%;background:var(--bad)"></div></div></div>`).join('')}</div>
+    <div style="margin-top:16px">${gridChart('gb',keys,b,'bad')}</div>
+    <div class="legend"><span><i class="sw" style="background:var(--bad)"></i>Écart</span><span><i class="sw" style="background:var(--empty)"></i>Évitée</span></div></section>`}
+
+  const wins=[],imps=[];keys.forEach(k=>{const d=S.days[k];if(d){(d.wins||[]).forEach(t=>wins.push([k,t]));(d.improve||[]).forEach(t=>imps.push([k,t]))}});
+  if(wins.length||imps.length){
+    h+=`<section class="card notes"><div class="ch-t">Bilan de la période</div>
+     <div class="note-h"><span class="dot g"></span>Ce qui est bien <span class="muted" style="font-weight:400">(${wins.length})</span></div>${wins.length?`<ul class="items">${wins.slice(-6).reverse().map(([k,t])=>`<li><span>${esc(t)} <span class="muted" style="font-size:12px">· ${esc(fmtShort(k))}</span></span></li>`).join('')}</ul>`:''}
+     <div class="note-h"><span class="dot b"></span>À améliorer <span class="muted" style="font-weight:400">(${imps.length})</span></div>${imps.length?`<ul class="items">${imps.slice(-6).reverse().map(([k,t])=>`<li><span>${esc(t)} <span class="muted" style="font-size:12px">· ${esc(fmtShort(k))}</span></span></li>`).join('')}</ul>`:''}
+     ${wins.length+imps.length>12?'<button class="tbl-t" data-act="tab" data-v="journal">Tout voir dans le Journal →</button>':''}</section>`}
+  V.innerHTML=h;
+}
+function tableToggle(id,keys,ds,f,col){
+  return `<details><summary class="tbl-t" style="cursor:pointer">Voir les valeurs</summary><table><thead><tr><th>Jour</th><th>${col}</th></tr></thead><tbody>${keys.map((k,i)=>ds[i]?`<tr><td>${esc(fmtShort(k))}</td><td>${f(ds[i])}</td></tr>`:'').join('')}</tbody></table></details>`}
+
+function vJournal(){
+  const ks=Object.keys(S.days).filter(k=>{const d=S.days[k];return(d.wins&&d.wins.length)||(d.improve&&d.improve.length)}).sort().reverse();
+  let h=`<div class="top"><div><h1>Journal</h1><div class="sub">Ce qui est bien, ce que tu peux améliorer</div></div></div>
+  <div class="seg"><button data-act="jf" data-v="all" class="${jfilter==='all'?'sel':''}">Tout</button><button data-act="jf" data-v="wins" class="${jfilter==='wins'?'sel':''}">Bien</button><button data-act="jf" data-v="improve" class="${jfilter==='improve'?'sel':''}">À améliorer</button></div>`;
+  const blocks=ks.map(k=>{const d=S.days[k];let it='';
+    if(jfilter!=='improve')it+=(d.wins||[]).map(t=>`<div class="jitem"><span class="dot g"></span><span>${esc(t)}</span></div>`).join('');
+    if(jfilter!=='wins')it+=(d.improve||[]).map(t=>`<div class="jitem"><span class="dot b"></span><span>${esc(t)}</span></div>`).join('');
+    return it?`<section class="card jday"><div class="jday-h"><span>${esc(fmtLong(k))}</span><button data-act="open" data-k="${k}">Modifier</button></div>${it}</section>`:''}).filter(Boolean);
+  h+=blocks.length?blocks.join(''):`<div class="card empty">Rien pour l'instant.<br>Ajoute ce qui est bien et ce que tu peux améliorer depuis l'onglet Aujourd'hui.</div>`;
+  if(blocks.length)h+=`<div class="legend" style="justify-content:center"><span><i class="dot g"></i>Ce qui est bien</span><span><i class="dot b"></i>À améliorer</span></div>`;
+  V.innerHTML=h;
+}
+
+function vHabits(){
+  const row=x=>`<button class="row tap" data-act="edit" data-id="${x.id}"><span class="emo">${esc(x.emoji)}</span><span class="grow"><div class="name">${esc(x.name)}</div><div class="meta">Suivie depuis le ${esc(fmtShort(x.created))}</div></span><span class="chev">›</span></button>`;
+  const g=goods(),b=bads();
+  V.innerHTML=`<div class="top"><div><h1>Habitudes</h1><div class="sub">${g.length} à tenir · ${b.length} à éviter</div></div><button class="pill" data-act="new">+ Ajouter</button></div>
+  <section><h2>À tenir</h2><div class="card flush">${g.map(row).join('')||'<div class="empty">Aucune</div>'}</div></section>
+  <section><h2>À éviter</h2><div class="card flush">${b.map(row).join('')||'<div class="empty">Aucune</div>'}</div></section>
+  <section><h2>Sauvegarde</h2><div class="card btns">
+   <div class="meta" style="margin:0 0 4px">Tes données restent sur ce téléphone. Exporte-les de temps en temps pour ne rien perdre.</div>
+   <button class="btn" data-act="export">Exporter mes données</button><button class="btn" data-act="import">Importer une sauvegarde</button><button class="btn dan" data-act="reset">Tout effacer</button></div></section>
+  <section><h2>Installer sur le téléphone</h2><div class="card meta" style="margin:0;line-height:1.5"><b>iPhone (Safari)</b> : bouton Partager → « Sur l'écran d'accueil ».<br><b>Android (Chrome)</b> : menu ⋮ → « Installer l'application ».</div></section>`;
+}
+
+/* ---------- sheet ---------- */
+const EMO_G=['💧','🏃','📖','🌙','🧘','🥗','🦷','💊','✍️','🚶','🏋️','🧠','☀️','🙏','📵','💼'];
+const EMO_B=['🍫','📱','🚬','🍷','☕','🍔','🛋️','😤','💸','🎮','🌃','🍬','⏰','🥤','📺','😴'];
+const dlg=document.getElementById('dlg'),sheet=document.getElementById('sheet');
+let edit=null;
+function openEdit(h){
+  edit=h?{...h}:{id:null,name:'',emoji:'💧',type:'good'};
+  drawSheet();dlg.showModal();
+}
+function drawSheet(){const e=edit,list=e.type==='good'?EMO_G:EMO_B;
+  sheet.innerHTML=`<div class="grab"></div><h3>${e.id?'Modifier':'Nouvelle habitude'}</h3>
+  <div class="seg"><button data-act="stype" data-v="good" class="${e.type==='good'?'sel':''}">✓ À tenir</button><button data-act="stype" data-v="bad" class="${e.type==='bad'?'sel':''}">✕ À éviter</button></div>
+  <div class="field"><label for="hn">Nom</label><input id="hn" value="${esc(e.name)}" placeholder="${e.type==='good'?'Ex. : Méditer 10 min':'Ex. : Fumer'}" maxlength="60" autocomplete="off"></div>
+  <div class="field"><label>Icône</label><div class="emopick">${list.map(x=>`<button data-act="semo" data-v="${x}" class="${e.emoji===x?'sel':''}">${x}</button>`).join('')}<input id="he" value="${esc(e.emoji)}" maxlength="4" aria-label="Autre emoji" style="width:56px;text-align:center;font-size:20px;padding:6px"></div></div>
+  <div class="btns"><button class="btn pri" data-act="ssave">Enregistrer</button>${e.id?'<button class="btn dan" data-act="sdel">Supprimer</button>':''}<button class="btn" data-act="sclose">Annuler</button></div>`}
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+sheet.addEventListener('input',e=>{if(e.target.id==='hn')edit.name=e.target.value;if(e.target.id==='he')edit.emoji=e.target.value});
+
+/* ---------- actions ---------- */
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2200)}
+function backfill(h,k){if(k<h.created)h.created=k}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-tab]');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;if(tab==='today')cur=todayKey();render();scrollTo(0,0);return}
+  const a=b.dataset.act,id=b.dataset.id,h=S.habits.find(x=>x.id===id);
+  switch(a){
+    case 'prev':cur=key(addDays(parse(cur),-1));break;
+    case 'next':if(cur<todayKey())cur=key(addDays(parse(cur),1));break;
+    case 'goToday':cur=todayKey();break;
+    case 'toggle':{const d=day(cur,true);if(d.done[id])delete d.done[id];else{d.done[id]=true;backfill(h,cur);navigator.vibrate&&navigator.vibrate(8)}save();break}
+    case 'badp':{const d=day(cur,true);d.bad[id]=(d.bad[id]||0)+1;backfill(h,cur);save();break}
+    case 'badm':{const d=day(cur,true);if(d.bad[id]>1)d.bad[id]--;else delete d.bad[id];save();break}
+    case 'mood':{const d=day(cur,true),v=+b.dataset.v;d.mood=d.mood===v?null:v;save();break}
+    case 'delnote':{const d=day(cur,true);d[b.dataset.f].splice(+b.dataset.i,1);save();break}
+    case 'mode':mode=b.dataset.v;anchor=new Date();break;
+    case 'pprev':shift(-1);break;
+    case 'pnext':shift(1);break;
+    case 'jf':jfilter=b.dataset.v;break;
+    case 'open':cur=b.dataset.k;tab='today';scrollTo(0,0);break;
+    case 'tab':tab=b.dataset.v;scrollTo(0,0);break;
+    case 'new':openEdit(null);return;
+    case 'edit':openEdit(h);return;
+    case 'stype':edit.type=b.dataset.v;edit.emoji=(edit.type==='good'?EMO_G:EMO_B)[0];drawSheet();return;
+    case 'semo':edit.emoji=b.dataset.v;drawSheet();return;
+    case 'sclose':dlg.close();return;
+    case 'ssave':{const name=edit.name.trim();if(!name){toast('Donne un nom à ton habitude');return}
+      if(edit.id){const o=S.habits.find(x=>x.id===edit.id);Object.assign(o,{name,emoji:edit.emoji||'•',type:edit.type})}
+      else S.habits.push({id:uid(),name,emoji:edit.emoji||'•',type:edit.type,created:todayKey()});
+      save();dlg.close();toast('Enregistré');break}
+    case 'sdel':if(!confirm(`Supprimer « ${edit.name} » et son historique ?`))return;
+      S.habits=S.habits.filter(x=>x.id!==edit.id);Object.values(S.days).forEach(d=>{d.done&&delete d.done[edit.id];d.bad&&delete d.bad[edit.id]});save();dlg.close();toast('Supprimée');break;
+    case 'export':{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download=`habitudes-${todayKey()}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
+    case 'import':document.getElementById('file').click();return;
+    case 'reset':if(!confirm('Effacer toutes les habitudes et tout l\'historique ?'))return;S={v:1,habits:[],days:{}};save();toast('Tout est effacé');break;
+    default:return;
+  }
+  render();
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.add');if(!f)return;e.preventDefault();
+  const t=f.t.value.trim();if(!t)return;day(cur,true)[f.dataset.f].push(t);save();render();
+  const nf=V.querySelector(`form.add[data-f="${f.dataset.f}"] input`);nf&&nf.focus({preventScroll:true})});
+document.getElementById('file').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{const r=JSON.parse(await file.text());if(!Array.isArray(r.habits)||!r.days)throw 0;
+    if(!confirm('Remplacer les données actuelles par cette sauvegarde ?'))return;S=r;save();render();toast('Sauvegarde importée')}
+  catch(_){toast('Fichier invalide')}});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(tab==='stats')render()},150)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='today'&&cur!==todayKey()&&cur===key(addDays(new Date(),-1)))render()});
+
+render();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
