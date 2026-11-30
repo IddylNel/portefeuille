@@ -93,7 +93,7 @@ h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:70
 .list{display:grid;gap:10px}
 .hrow{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:24px;padding:12px 14px 12px 12px;box-shadow:0 1px 2px var(--shadow);width:100%;text-align:left;min-height:68px}
 .hic{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
-.hic{background:color-mix(in srgb,var(--t,transparent) 18%,var(--soft))}
+
 .hname{font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hmeta{font-size:12.5px;color:var(--ink-3);margin-top:3px;display:flex;align-items:center;gap:4px}
 .hmeta svg{width:12px;height:12px;fill:var(--ink-3)}
@@ -314,8 +314,6 @@ const monday=d=>addDays(d,-((d.getDay()+6)%7));
 
 /* ---------- icons ---------- */
 const FIRE=(c='')=>`<svg class="fire ${c}" viewBox="0 0 24 24" aria-hidden="true"><path fill="url(#gFire)" d="M12 2c1 3.6 6 5.8 6 11.6a6 6 0 0 1-12 0c0-2.6 1.3-4.6 2.6-5.8.2 2 1.1 3.2 2.3 3.7C10.6 8.6 10.8 5.2 12 2z"/><path fill="url(#gCore)" d="M12 11.2c.7 2 3 3 3 5.9a3 3 0 0 1-6 0c0-1.3.6-2.3 1.3-2.9.1 1 .6 1.6 1.2 1.8-.1-1.8-.1-3.3.5-4.8z"/></svg>`;
-const TINTS=['#3b82f6','#f59e0b','#10b981','#8b5cf6','#ec4899','#06b6d4','#eab308','#f97316'];
-const tint=h=>{let n=0;for(const c of h.id)n=(n*31+c.charCodeAt(0))>>>0;return TINTS[n%TINTS.length]};
 const MC=['#ef4444','#f97316','#eab308','#84cc16','#22c55e'];
 const I={
   flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 3.6 6 5.8 6 11.6a6 6 0 0 1-12 0c0-2.6 1.3-4.6 2.6-5.8.2 2 1.1 3.2 2.3 3.7C10.6 8.6 10.8 5.2 12 2z"/></svg>',
@@ -410,9 +408,9 @@ function vToday(){
     <div class="tile"><span class="ic ${sn>=2?'lit':''}">${FIRE()}</span><div class="v">${sn}<small> j</small></div><div class="k">Série en cours</div></div>
     <div class="tile"><span class="ic">${I.shield}</span><div class="v">${st?st.slips:0}</div><div class="k">${st&&st.slips===1?'Écart':'Écarts'} du jour</div></div></div>`;
   h+=`<div class="sec"><h2>Routine du jour</h2><span>${st&&st.g?Math.round(st.pct*100)+' %':''}</span></div><div class="list">${g.length?g.map(x=>{const on=!!d.done[x.id],s=streakGood(x);
-    return `<button class="hrow ${on?'on':''} ${on&&anim.pop===x.id?'pop':''}" data-act="toggle" data-id="${x.id}" aria-pressed="${on}"><span class="hic" style="--t:${tint(x)}"><span>${esc(x.emoji)}</span></span><span class="grow"><div class="hname">${esc(x.name)}</div><div class="hmeta">${s?`${FIRE()} ${plural(s,'jour')} d'affilée`:'Pas encore de série'}</div></span><span class="chk">${I.check}</span></button>`}).join(''):`<div class="card empty">Aucune habitude à tenir.<br>Touche + pour en ajouter une.</div>`}</div>`;
+    return `<button class="hrow ${on?'on':''} ${on&&anim.pop===x.id?'pop':''}" data-act="toggle" data-id="${x.id}" aria-pressed="${on}"><span class="hic"><span>${esc(x.emoji)}</span></span><span class="grow"><div class="hname">${esc(x.name)}</div><div class="hmeta">${s?`${I.flame} ${plural(s,'jour')} d'affilée`:'Pas encore de série'}</div></span><span class="chk">${I.check}</span></button>`}).join(''):`<div class="card empty">Aucune habitude à tenir.<br>Touche + pour en ajouter une.</div>`}</div>`;
   h+=`<div class="sec"><h2>À éviter</h2><span>${b.length&&st?(st.slips?plural(st.slips,'écart'):'Aucun écart'):''}</span></div><div class="list">${b.length?b.map(x=>{const n=d.bad[x.id]||0,s=streakBad(x);
-    return `<div class="hrow"><span class="hic" style="--t:${tint(x)}"><span>${esc(x.emoji)}</span></span><span class="grow"><div class="hname">${esc(x.name)}</div><div class="hmeta">${s?`${plural(s,'jour')} sans écart`:'Écart récent'}</div></span>
+    return `<div class="hrow"><span class="hic"><span>${esc(x.emoji)}</span></span><span class="grow"><div class="hname">${esc(x.name)}</div><div class="hmeta">${s?`${plural(s,'jour')} sans écart`:'Écart récent'}</div></span>
     <span class="ctr"><button data-act="badm" data-id="${x.id}" aria-label="Retirer un écart">−</button><span class="val">${n?`<span class="badge dark">${plural(n,'écart')}</span>`:'<span class="badge">Évité</span>'}</span><button data-act="badp" data-id="${x.id}" aria-label="Ajouter un écart">+</button></span></div>`}).join(''):`<div class="card empty">Aucune mauvaise habitude suivie.</div>`}</div>`;
   h+=`<div class="sec"><h2>Humeur</h2></div><section class="card"><div class="moods">${MOODS.map((m,i)=>`<button style="--m:${MC[i]}" class="${d.mood===i+1?'sel':''} ${d.mood===i+1&&anim.mood?'just':''}" data-act="mood" data-v="${i+1}" aria-pressed="${d.mood===i+1}"><i>${m[0]}</i><span>${m[1]}</span></button>`).join('')}</div></section>`;
   h+=`<div class="sec"><h2>Bilan du jour</h2></div><section class="card notes">${noteBlock('wins',true,'Ce qui est bien',"Ex. : j'ai marché 1 h",d.wins)}<div class="sep"></div>${noteBlock('improve',false,'À améliorer','Ex. : moins de café après 16 h',d.improve)}</section>`;
@@ -548,13 +546,13 @@ function vStats(){
   const g=goods(),b=bads(),past=keys.filter(k=>k<=tk);
   if(g.length){
     const rows=g.map(x=>{const el=past.filter(k=>eligible(x,k));const n=el.filter(k=>day(k).done[x.id]).length;return{x,n,of:el.length,p:el.length?n/el.length:null}}).sort((a,b)=>(b.p??-1)-(a.p??-1));
-    h+=`<section class="card"><div class="ch-t">Par bonne habitude</div><div class="ch-s">Taux de réussite sur la période</div><div class="hb">${rows.map(r=>`<div class="hb-row"><span class="hic" style="--t:${tint(r.x)}"><span>${esc(r.x.emoji)}</span></span><span class="hb-name">${esc(r.x.name)}</span><span class="hb-val">${r.p==null?'—':Math.round(r.p*100)+' %'} <span class="muted" style="font-weight:500;font-size:12px">${r.of?`${r.n}/${r.of} j`:''}</span></span><div class="hb-track"><div class="hb-fill" style="width:${(r.p||0)*100}%"></div></div></div>`).join('')}</div>
+    h+=`<section class="card"><div class="ch-t">Par bonne habitude</div><div class="ch-s">Taux de réussite sur la période</div><div class="hb">${rows.map(r=>`<div class="hb-row"><span class="hic"><span>${esc(r.x.emoji)}</span></span><span class="hb-name">${esc(r.x.name)}</span><span class="hb-val">${r.p==null?'—':Math.round(r.p*100)+' %'} <span class="muted" style="font-weight:500;font-size:12px">${r.of?`${r.n}/${r.of} j`:''}</span></span><div class="hb-track"><div class="hb-fill" style="width:${(r.p||0)*100}%"></div></div></div>`).join('')}</div>
     <div style="margin-top:18px">${gridChart('gg',keys,g,'good')}</div>
     <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>Tenue</span><span><i class="sw" style="background:var(--empty)"></i>Non tenue</span><span><i class="sw" style="box-shadow:inset 0 0 0 1px var(--ink-4)"></i>Pas suivie / à venir</span></div></section>`}
   if(b.length){
     const rows=b.map(x=>{const el=past.filter(k=>eligible(x,k));const n=el.reduce((s,k)=>s+(day(k).bad[x.id]||0),0);const clean=el.filter(k=>!(day(k).bad[x.id]>0)).length;return{x,n,clean,of:el.length}}).sort((a,b)=>b.n-a.n);
     const mx=Math.max(1,...rows.map(r=>r.n));
-    h+=`<section class="card"><div class="ch-t">Par mauvaise habitude</div><div class="ch-s">Écarts sur la période · jours sans écart</div><div class="hb">${rows.map(r=>`<div class="hb-row"><span class="hic" style="--t:${tint(r.x)}"><span>${esc(r.x.emoji)}</span></span><span class="hb-name">${esc(r.x.name)}</span><span class="hb-val">${plural(r.n,'écart')} <span class="muted" style="font-weight:500;font-size:12px">${r.of?`${r.clean}/${r.of} j sans`:''}</span></span><div class="hb-track"><div class="hb-fill" style="width:${r.n/mx*100}%;background:var(--ink-3)"></div></div></div>`).join('')}</div>
+    h+=`<section class="card"><div class="ch-t">Par mauvaise habitude</div><div class="ch-s">Écarts sur la période · jours sans écart</div><div class="hb">${rows.map(r=>`<div class="hb-row"><span class="hic"><span>${esc(r.x.emoji)}</span></span><span class="hb-name">${esc(r.x.name)}</span><span class="hb-val">${plural(r.n,'écart')} <span class="muted" style="font-weight:500;font-size:12px">${r.of?`${r.clean}/${r.of} j sans`:''}</span></span><div class="hb-track"><div class="hb-fill" style="width:${r.n/mx*100}%;background:var(--ink-3)"></div></div></div>`).join('')}</div>
     <div style="margin-top:18px">${gridChart('gb',keys,b,'bad')}</div>
     <div class="legend"><span><i class="sw" style="background:var(--ink)"></i>Écart (chiffre = nombre)</span><span><i class="sw" style="background:var(--empty)"></i>Évitée</span></div></section>`}
 
@@ -584,7 +582,7 @@ function vJournal(){
 
 function vHabits(){
   const si=streakInfo();
-  const row=x=>`<button class="hrow mrow" data-act="edit" data-id="${x.id}"><span class="hic" style="--t:${tint(x)}"><span>${esc(x.emoji)}</span></span><span class="grow"><div class="hname">${esc(x.name)}</div><div class="hmeta">Suivie depuis le ${esc(fmtShort(x.created))}</div></span><span class="chev">›</span></button>`;
+  const row=x=>`<button class="hrow mrow" data-act="edit" data-id="${x.id}"><span class="hic"><span>${esc(x.emoji)}</span></span><span class="grow"><div class="hname">${esc(x.name)}</div><div class="hmeta">Suivie depuis le ${esc(fmtShort(x.created))}</div></span><span class="chev">›</span></button>`;
   const g=goods(),b=bads();
   V.innerHTML=`<div class="top"><div><div class="sub">Tes habitudes et tes données</div><h1>Profil</h1></div></div>
   <div class="tiles">
