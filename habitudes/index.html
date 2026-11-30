@@ -18,7 +18,7 @@
 /* Monochrome: gray ground, white cards with large radii, black pills as the only accent. */
 :root{
   --ground:#ededed; --surface:#ffffff; --soft:#f3f3f3; --line:#e6e6e6; --edge:rgba(0,0,0,.05);
-  --ink:#111111; --ink-2:#4a4a4a; --ink-3:#8c8c8c; --ink-4:#bdbdbd;
+  --ink:#111111; --ink-2:#4a4a4a; --ink-3:#666666; --ink-4:#8a8a8a;
   --solid:#111111; --on-solid:#ffffff;
   --empty:#ececec; --grid:rgba(0,0,0,.07); --shadow:rgba(0,0,0,.08);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;
@@ -123,7 +123,8 @@ h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:70
 .items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .items li{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:16px;padding:10px 6px 10px 14px;font-size:15px;line-height:1.35}
 .items li span{flex:1;white-space:pre-wrap;word-break:break-word}
-.items li button{color:var(--ink-3);font-size:18px;line-height:1;padding:0 8px}
+.items li{align-items:center}
+.items li button{color:var(--ink-3);font-size:20px;line-height:1;width:44px;height:44px;margin:-10px -6px -10px 0;display:grid;place-items:center;flex:none}
 .add{display:flex;gap:8px}
 .add input{flex:1;min-width:0;border:0;border-radius:18px;background:var(--soft);padding:12px 14px;font-size:16px}
 .add input:focus{outline:2px solid var(--ink);outline-offset:0}
@@ -551,7 +552,8 @@ function vHabits(){
   <div class="sec"><h2>Sauvegarde</h2></div><section class="card btns">
    <div class="sub" style="margin:0 2px 6px;line-height:1.45">Tes données restent sur ce téléphone. Exporte-les de temps en temps pour ne rien perdre.</div>
    <button class="cta light" data-act="export">Exporter mes données</button><button class="cta light" data-act="import">Importer une sauvegarde</button><button class="cta danger" data-act="reset">Tout effacer</button></section>
-  <div class="sec"><h2>Installer sur le téléphone</h2></div><section class="card sub" style="line-height:1.55"><b style="color:var(--ink)">iPhone (Safari)</b> : Partager → « Sur l'écran d'accueil ».<br><b style="color:var(--ink)">Android (Chrome)</b> : menu ⋮ → « Installer l'application ».</section>`;
+  <div class="sec"><h2>Installer sur le téléphone</h2></div><section class="card sub" style="line-height:1.55"><b style="color:var(--ink)">iPhone (Safari)</b> : Partager → « Sur l'écran d'accueil ».<br><b style="color:var(--ink)">Android (Chrome)</b> : menu ⋮ → « Installer l'application ».</section>
+  <div class="sub" style="text-align:center;margin-top:4px">Version ${VERSION}</div>`;
 }
 
 /* ---------- sheet ---------- */
@@ -622,7 +624,12 @@ document.getElementById('file').addEventListener('change',async e=>{const file=e
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(tab==='stats')render()},150)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='today')render()});
 
+/* ---------- version ---------- */
+const VERSION='1.1';
 render();
+try{const prev=localStorage.getItem('habitudes.version');
+  if(prev!==VERSION){localStorage.setItem('habitudes.version',VERSION);
+    if(Object.keys(S.days).length)setTimeout(()=>toast(`✨ App mise à jour (version ${VERSION})`),600)}}catch(e){}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
